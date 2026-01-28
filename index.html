@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Reclaim System Potential Savings Calculator (SIC 1799)</title>
+  <meta name="description" content="Estimate potential annual savings from adding a media/abrasive reclaim system to a blast booth workflow for Construction Activities (SIC 1799)." />
+  <style>
+    :root{
+      --bg: #0b1220;
+      --card: rgba(255,255,255,.08);
+      --card2: rgba(255,255,255,.06);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --muted2: rgba(255,255,255,.55);
+      --line: rgba(255,255,255,.12);
+      --good: rgba(120, 255, 214, .95);
+      --warn: rgba(255, 205, 120, .95);
+      --bad: rgba(255, 120, 120, .95);
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--text);
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(120, 255, 214,.18), transparent 60%),
+        radial-gradient(900px 600px at 85% 20%, rgba(120, 170, 255,.18), transparent 55%),
+        radial-gradient(1000px 700px at 50% 100%, rgba(255, 205, 120,.12), transparent 60%),
+        var(--bg);
+      min-height:100vh;
+      padding: 28px 18px 60px;
+    }
+    .wrap{max-width:1100px;margin:0 auto}
+    header{
+      display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+      margin-bottom: 16px;
+    }
+    .title h1{
+      margin:0 0 6px 0;
+      letter-spacing:-.02em;
+      font-size: clamp(22px, 3.2vw, 36px);
+      line-height:1.1;
+    }
+    .title p{margin:0;color:var(--muted);max-width:62ch}
+    .badge{
+      display:inline-flex;align-items:center;gap:10px;
+      padding: 10px 12px;
+      border:1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      color: var(--muted);
+      font-size: 13px;
+      white-space:nowrap;
+    }
+    .badge b{color:var(--text);font-weight:650}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    @media (max-width: 960px){
+      .grid{grid-template-columns:1fr}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .card h2{
+      margin:0 0 10px 0;
+      font-size: 16px;
+      letter-spacing:.01em;
+      color: var(--text);
+    }
+    .sub{
+      margin:0 0 14px 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height:1.35;
+    }
+    .form{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 640px){
+      .form{grid-template-columns:1fr}
+    }
+    .field{
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.18);
+    }
+    label{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:10px;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    label .hint{color: var(--muted2);font-size:11px}
+    input{
+      width:100%;
+      appearance:none;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus{border-color: rgba(120, 255, 214, .45); box-shadow: 0 0 0 3px rgba(120,255,214,.18)}
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-top: 12px;
+    }
+    button{
+      cursor:pointer;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 650;
+      letter-spacing:.01em;
+    }
+    button.primary{
+      border-color: rgba(120, 255, 214, .35);
+      background: linear-gradient(135deg, rgba(120,255,214,.25), rgba(120,170,255,.18));
+    }
+    button:active{transform: translateY(1px)}
+    .smallnote{color: var(--muted2); font-size: 12px; margin: 6px 0 0 0}
+    .results{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 640px){
+      .results{grid-template-columns:1fr}
+    }
+    .kpi{
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.16);
+    }
+    .kpi .name{color: var(--muted); font-size: 12px; margin-bottom: 6px}
+    .kpi .val{font-size: 20px; font-weight: 750; letter-spacing:-.02em}
+    .kpi .val.good{color: var(--good)}
+    .kpi .val.warn{color: var(--warn)}
+    .kpi .val.bad{color: var(--bad)}
+    .kpi .meta{margin-top: 6px; color: var(--muted2); font-size: 12px; line-height:1.25}
+    .breakdown{
+      margin-top: 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .bline{
+      display:flex;justify-content:space-between;gap:12px;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(255,255,255,.12);
+    }
+    .bline:last-child{border-bottom:none}
+    .bline b{color:var(--text)}
+    footer{
+      margin-top: 14px;
+      color: var(--muted2);
+      font-size: 12px;
+      line-height:1.35;
+    }
+    a{color: rgba(120, 255, 214, .9); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding: 7px 10px;
+      border-radius:999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .pill code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Reclaim System Potential Savings Calculator</h1>
+        <p>Quickly estimate annual savings (and payback) from adding a reclaim system to your blast booth workflow for <b>Construction Activities — SIC 1799</b>.</p>
+        <div class="pill">Tip: If you don’t know a value, leave the default—then refine with real numbers.</div>
+      </div>
+      <div class="badge">
+        <span>Mode:</span> <b>Media/Abrasive Reclaim</b> • <span>Currency:</span> <b>USD</b>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1) Your current blasting costs</h2>
+        <p class="sub">These inputs estimate what you spend today on abrasive media, disposal, and dust collection filters.</p>
+
+        <div class="form" id="inputs">
+          <div class="field">
+            <label>Media used per week <span class="hint">(lbs/week)</span></label>
+            <input id="media_lbs_week" type="number" min="0" step="10" value="1200" />
+          </div>
+
+          <div class="field">
+            <label>Media cost <span class="hint">($/lb)</span></label>
+            <input id="media_cost_lb" type="number" min="0" step="0.01" value="0.55" />
+          </div>
+
+          <div class="field">
+            <label>Work weeks per year <span class="hint">(weeks)</span></label>
+            <input id="weeks_year" type="number" min="0" step="1" value="48" />
+          </div>
+
+          <div class="field">
+            <label>Disposal cost <span class="hint">($/lb disposed)</span></label>
+            <input id="dispose_cost_lb" type="number" min="0" step="0.01" value="0.12" />
+          </div>
+
+          <div class="field">
+            <label>Dust collector filters <span class="hint">($/month)</span></label>
+            <input id="filters_month" type="number" min="0" step="10" value="250" />
+          </div>
+
+          <div class="field">
+            <label>Compressed air + wear parts <span class="hint">($/month)</span></label>
+            <input id="air_parts_month" type="number" min="0" step="10" value="180" />
+          </div>
+
+          <div class="field">
+            <label>Cleanup & media handling time <span class="hint">(hours/week)</span></label>
+            <input id="cleanup_hrs_week" type="number" min="0" step="0.25" value="6" />
+          </div>
+
+          <div class="field">
+            <label>Loaded labor rate <span class="hint">($/hour)</span></label>
+            <input id="labor_rate" type="number" min="0" step="1" value="42" />
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="primary" id="calcBtn">Calculate savings</button>
+          <button id="resetBtn">Reset defaults</button>
+          <button id="copyLinkBtn">Copy share link</button>
+        </div>
+        <p class="smallnote">The share link stores your current inputs in the URL (no server, no tracking).</p>
+
+        <div class="breakdown">
+          <div class="bline"><span>Baseline annual media spend</span><b id="base_media">$—</b></div>
+          <div class="bline"><span>Baseline annual disposal cost</span><b id="base_disposal">$—</b></div>
+          <div class="bline"><span>Baseline annual filters cost</span><b id="base_filters">$—</b></div>
+          <div class="bline"><span>Baseline annual air + wear parts</span><b id="base_airparts">$—</b></div>
+          <div class="bline"><span>Baseline annual cleanup labor</span><b id="base_labor">$—</b></div>
+          <div class="bline"><span><b>Total baseline annual cost</b></span><b id="base_total">$—</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2) Your reclaim system assumptions</h2>
+        <p class="sub">These describe how effective the reclaim system is and what it costs.</p>
+
+        <div class="form">
+          <div class="field">
+            <label>Reclaim rate <span class="hint">(% of media recovered)</span></label>
+            <input id="reclaim_rate" type="number" min="0" max="95" step="1" value="65" />
+          </div>
+
+          <div class="field">
+            <label>Media reuse factor <span class="hint">(how many cycles)</span></label>
+            <input id="reuse_cycles" type="number" min="1" max="25" step="1" value="6" />
+          </div>
+
+          <div class="field">
+            <label>Reclaim system maintenance <span class="hint">($/month)</span></label>
+            <input id="reclaim_maint_month" type="number" min="0" step="10" value="75" />
+          </div>
+
+          <div class="field">
+            <label>Reclaim system cost <span class="hint">($ one-time)</span></label>
+            <input id="system_cost" type="number" min="0" step="1000" value="28000" />
+          </div>
+
+          <div class="field">
+            <label>Disposal reduction <span class="hint">(% less disposed media)</span></label>
+            <input id="dispose_reduction" type="number" min="0" max="95" step="1" value="55" />
+          </div>
+
+          <div class="field">
+            <label>Cleanup time reduction <span class="hint">(% less hours)</span></label>
+            <input id="cleanup_reduction" type="number" min="0" max="95" step="1" value="45" />
+          </div>
+        </div>
+
+        <h2 style="margin-top:16px">Results</h2>
+        <div class="results">
+          <div class="kpi">
+            <div class="name">Estimated annual savings</div>
+            <div class="val good" id="annual_savings">$—</div>
+            <div class="meta" id="annual_savings_meta">Includes media, disposal, filters/air parts delta, and labor delta.</div>
+          </div>
+
+          <div class="kpi">
+            <div class="name">Estimated payback period</div>
+            <div class="val" id="payback">—</div>
+            <div class="meta" id="payback_meta">Based on system cost divided by annual savings.</div>
+          </div>
+
+          <div class="kpi">
+            <div class="name">Media purchased avoided</div>
+            <div class="val" id="media_avoided">—</div>
+            <div class="meta" id="media_avoided_meta">Approx. lbs/year you don’t have to buy.</div>
+          </div>
+
+          <div class="kpi">
+            <div class="name">Time saved</div>
+            <div class="val" id="hours_saved">—</div>
+            <div class="meta">Reduced cleanup/handling hours (annual).</div>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <div class="bline"><span>New annual media spend</span><b id="new_media">$—</b></div>
+          <div class="bline"><span>New annual disposal cost</span><b id="new_disposal">$—</b></div>
+          <div class="bline"><span>New annual filters cost</span><b id="new_filters">$—</b></div>
+          <div class="bline"><span>New annual air + wear parts</span><b id="new_airparts">$—</b></div>
+          <div class="bline"><span>New annual cleanup labor</span><b id="new_labor">$—</b></div>
+          <div class="bline"><span>Reclaim system maintenance</span><b id="new_maint">$—</b></div>
+          <div class="bline"><span><b>Total with reclaim</b></span><b id="new_total">$—</b></div>
+        </div>
+
+        <footer>
+          <b>Notes:</b> This is a planning tool, not an engineering guarantee. Media reuse depends on material type,
+          contamination, and blast profile. If you want, paste your typical jobs (steel, concrete, wood, equipment frames, etc.)
+          and I’ll suggest more accurate defaults for SIC 1799.
+        </footer>
+      </section>
+    </div>
+  </div>
+
+<script>
+  // --- Helpers ---
+  const $ = (id) => document.getElementById(id);
+  const fmtMoney = (n) => {
+    if (!isFinite(n)) return "—";
+    return n.toLocaleString(undefined, { style:"currency", currency:"USD", maximumFractionDigits:0 });
+  };
+  const fmtNum = (n, digits=0) => {
+    if (!isFinite(n)) return "—";
+    return n.toLocaleString(undefined, { maximumFractionDigits: digits });
+  };
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+  function getInputs(){
+    // Baseline
+    const media_lbs_week = parseFloat($("media_lbs_week").value || 0);
+    const media_cost_lb = parseFloat($("media_cost_lb").value || 0);
+    const weeks_year = parseFloat($("weeks_year").value || 0);
+    const dispose_cost_lb = parseFloat($("dispose_cost_lb").value || 0);
+    const filters_month = parseFloat($("filters_month").value || 0);
+    const air_parts_month = parseFloat($("air_parts_month").value || 0);
+    const cleanup_hrs_week = parseFloat($("cleanup_hrs_week").value || 0);
+    const labor_rate = parseFloat($("labor_rate").value || 0);
+
+    // Reclaim assumptions
+    const reclaim_rate = clamp(parseFloat($("reclaim_rate").value || 0) / 100, 0, 0.95);
+    const reuse_cycles = clamp(parseFloat($("reuse_cycles").value || 1), 1, 25);
+    const reclaim_maint_month = parseFloat($("reclaim_maint_month").value || 0);
+    const system_cost = parseFloat($("system_cost").value || 0);
+    const dispose_reduction = clamp(parseFloat($("dispose_reduction").value || 0) / 100, 0, 0.95);
+    const cleanup_reduction = clamp(parseFloat($("cleanup_reduction").value || 0) / 100, 0, 0.95);
+
+    return {
+      media_lbs_week, media_cost_lb, weeks_year, dispose_cost_lb,
+      filters_month, air_parts_month, cleanup_hrs_week, labor_rate,
+      reclaim_rate, reuse_cycles, reclaim_maint_month, system_cost,
+      dispose_reduction, cleanup_reduction
+    };
+  }
+
+  function calc(){
+    const x = getInputs();
+
+    // Baseline annuals
+    const media_lbs_year = x.media_lbs_week * x.weeks_year;
+    const base_media = media_lbs_year * x.media_cost_lb;
+    const base_disposal = media_lbs_year * x.dispose_cost_lb;
+    const base_filters = x.filters_month * 12;
+    const base_airparts = x.air_parts_month * 12;
+    const base_labor = (x.cleanup_hrs_week * x.weeks_year) * x.labor_rate;
+    const base_total = base_media + base_disposal + base_filters + base_airparts + base_labor;
+
+    // With reclaim (simple model)
+    // Media purchasing reduction model:
+    // - A portion is recovered (reclaim_rate) and can be reused reuse_cycles times.
+    // - Effective purchased media = baseline media / (1 + reclaim_rate*(reuse_cycles-1))
+    const purchase_factor = 1 + (x.reclaim_rate * (x.reuse_cycles - 1));
+    const new_media_lbs_year = purchase_factor > 0 ? media_lbs_year / purchase_factor : media_lbs_year;
+    const new_media = new_media_lbs_year * x.media_cost_lb;
+
+    // Disposal reduction: % less disposed media (independent knob)
+    const new_disposal = (media_lbs_year * (1 - x.dispose_reduction)) * x.dispose_cost_lb;
+
+    // Filters/air parts: assume reclaim may reduce dust load slightly but add moving parts.
+    // Keep them baseline (conservative) unless user adjusts monthly values manually.
+    const new_filters = base_filters;
+    const new_airparts = base_airparts;
+
+    // Cleanup reduction
+    const new_cleanup_hours = (x.cleanup_hrs_week * (1 - x.cleanup_reduction)) * x.weeks_year;
+    const new_labor = new_cleanup_hours * x.labor_rate;
+
+    // Maintenance
+    const new_maint = x.reclaim_maint_month * 12;
+
+    const new_total = new_media + new_disposal + new_filters + new_airparts + new_labor + new_maint;
+
+    const annual_savings = base_total - new_total;
+
+    // Payback
+    let paybackText = "—";
+    let paybackClass = "";
+    if (annual_savings > 0 && x.system_cost > 0){
+      const years = x.system_cost / annual_savings;
+      const months = years * 12;
+      if (months < 24){
+        paybackText = `${fmtNum(months, 0)} months`;
+        paybackClass = "good";
+      } else if (months < 48){
+        paybackText = `${fmtNum(years, 1)} years`;
+        paybackClass = "warn";
+      } else {
+        paybackText = `${fmtNum(years, 1)} years`;
+        paybackClass = "bad";
+      }
+    } else if (x.system_cost === 0 && annual_savings > 0){
+      paybackText = "Immediate";
+      paybackClass = "good";
+    } else if (annual_savings <= 0){
+      paybackText = "No payback (inputs)";
+      paybackClass = "bad";
+    }
+
+    const media_avoided_lbs = media_lbs_year - new_media_lbs_year;
+    const hours_saved = (x.cleanup_hrs_week * x.weeks_year) - new_cleanup_hours;
+
+    // Render baseline
+    $("base_media").textContent = fmtMoney(base_media);
+    $("base_disposal").textContent = fmtMoney(base_disposal);
+    $("base_filters").textContent = fmtMoney(base_filters);
+    $("base_airparts").textContent = fmtMoney(base_airparts);
+    $("base_labor").textContent = fmtMoney(base_labor);
+    $("base_total").textContent = fmtMoney(base_total);
+
+    // Render new totals
+    $("new_media").textContent = fmtMoney(new_media);
+    $("new_disposal").textContent = fmtMoney(new_disposal);
+    $("new_filters").textContent = fmtMoney(new_filters);
+    $("new_airparts").textContent = fmtMoney(new_airparts);
+    $("new_labor").textContent = fmtMoney(new_labor);
+    $("new_maint").textContent = fmtMoney(new_maint);
+    $("new_total").textContent = fmtMoney(new_total);
+
+    // KPIs
+    const savingsEl = $("annual_savings");
+    savingsEl.textContent = fmtMoney(annual_savings);
+    savingsEl.className = "val " + (annual_savings > 0 ? "good" : "bad");
+
+    const paybackEl = $("payback");
+    paybackEl.textContent = paybackText;
+    paybackEl.className = "val " + paybackClass;
+
+    $("media_avoided").textContent = `${fmtNum(media_avoided_lbs,0)} lbs/yr`;
+    $("hours_saved").textContent = `${fmtNum(hours_saved,0)} hrs/yr`;
+
+    // Meta
+    $("annual_savings_meta").textContent =
+      annual_savings > 0
+        ? "Positive savings based on your inputs."
+        : "Savings not positive — try increasing reclaim rate, reuse cycles, or baseline media use.";
+
+    // Update URL share params
+    updateShareUrl(false);
+  }
+
+  function defaults(){
+    const d = {
+      media_lbs_week: 1200,
+      media_cost_lb: 0.55,
+      weeks_year: 48,
+      dispose_cost_lb: 0.12,
+      filters_month: 250,
+      air_parts_month: 180,
+      cleanup_hrs_week: 6,
+      labor_rate: 42,
+      reclaim_rate: 65,
+      reuse_cycles: 6,
+      reclaim_maint_month: 75,
+      system_cost: 28000,
+      dispose_reduction: 55,
+      cleanup_reduction: 45
+    };
+    for (const [k,v] of Object.entries(d)){
+      const el = $(k);
+      if (el) el.value = v;
+    }
+    calc();
+  }
+
+  function updateShareUrl(push=true){
+    const x = getInputs();
+    const params = new URLSearchParams();
+    for (const [k,v] of Object.entries(x)){
+      // store raw values, not ratios
+      if (["reclaim_rate","dispose_reduction","cleanup_reduction"].includes(k)){
+        params.set(k, Math.round(v*100)); // store as %
+      } else {
+        params.set(k, String(v));
+      }
+    }
+    const url = new URL(window.location.href);
+    url.search = params.toString();
+    if (push){
+      window.history.pushState({}, "", url.toString());
+    } else {
+      window.history.replaceState({}, "", url.toString());
+    }
+  }
+
+  function loadFromUrl(){
+    const p = new URLSearchParams(window.location.search);
+    const keys = [
+      "media_lbs_week","media_cost_lb","weeks_year","dispose_cost_lb","filters_month",
+      "air_parts_month","cleanup_hrs_week","labor_rate",
+      "reclaim_rate","reuse_cycles","reclaim_maint_month","system_cost",
+      "dispose_reduction","cleanup_reduction"
+    ];
+    let loaded = false;
+    keys.forEach(k=>{
+      if (p.has(k)){
+        const el = $(k);
+        if (!el) return;
+        el.value = p.get(k);
+        loaded = true;
+      }
+    });
+    if (!loaded) defaults();
+  }
+
+  async function copyShareLink(){
+    updateShareUrl(true);
+    const url = window.location.href;
+    try{
+      await navigator.clipboard.writeText(url);
+      $("copyLinkBtn").textContent = "Copied!";
+      setTimeout(()=> $("copyLinkBtn").textContent = "Copy share link", 1200);
+    }catch(e){
+      // fallback
+      prompt("Copy this link:", url);
+    }
+  }
+
+  // Events
+  $("calcBtn").addEventListener("click", calc);
+  $("resetBtn").addEventListener("click", defaults);
+  $("copyLinkBtn").addEventListener("click", copyShareLink);
+
+  // Auto-calc on change for "easy to use"
+  document.querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("input", ()=> {
+      // light debounce
+      window.clearTimeout(window.__t);
+      window.__t = window.setTimeout(calc, 200);
+    });
+  });
+
+  // Init
+  loadFromUrl();
+  calc();
+</script>
+</body>
+</html>
